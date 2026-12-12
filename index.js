@@ -35,6 +35,17 @@ class NanoQueue {
     this.handlers.set(type, handler);
   }
 
+  _insert(job) {
+    let lo = 0, hi = this.pending.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      const cur = this.pending[mid];
+      if (cur.priority > job.priority || (cur.priority === job.priority && cur.runAt <= job.runAt)) lo = mid + 1;
+      else hi = mid;
+    }
+    this.pending.splice(lo, 0, job);
+  }
+
   enqueue(type, payload = {}, { priority = 0, delayMs = 0, maxRetries = this.maxRetries } = {}) {
     const job = {
       id: crypto.randomUUID(),
@@ -46,8 +57,7 @@ class NanoQueue {
       maxRetries,
       createdAt: new Date().toISOString()
     };
-    this.pending.push(job);
-    this.pending.sort((a, b) => b.priority - a.priority || a.runAt - b.runAt);
+    this._insert(job);
     this._persist();
     if (this.running) this._drain();
     return job;
@@ -84,8 +94,7 @@ class NanoQueue {
     } catch (err) {
       if (job.attempts <= job.maxRetries) {
         job.runAt = Date.now() + 25 * job.attempts;
-        this.pending.push(job);
-        this.pending.sort((a, b) => b.priority - a.priority || a.runAt - b.runAt);
+        this._insert(job);
       } else {
         this.dlq.push({ ...job, failedReason: err.message, failedAt: new Date().toISOString() });
       }
