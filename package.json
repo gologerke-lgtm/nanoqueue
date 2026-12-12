@@ -1,0 +1,16 @@
+{
+  "name": "nanoqueue",
+  "version": "1.0.0",
+  "description": "Zero-dependency persistent Node.js priority job queue, worker pool, and dead-letter queue",
+  "main": "index.js",
+  "bin": {
+    "nanoqueue": "./bin/nanoqueue.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "bench": "node benchmark.js"
+  },
+  "keywords": ["queue", "worker", "dlq", "priority", "background-jobs", "zero-dependency"],
+  "author": "gologerke-lgtm",
+  "license": "MIT"
+}
